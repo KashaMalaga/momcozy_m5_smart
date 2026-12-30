@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4fbf8">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Pump</title>
+<script>
+  try { document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto"; } catch {}
+</script>
+<style>
+  /* Material 3 colour roles, light and dark */
+  :root {
+    color-scheme: light dark;
+    --primary: light-dark(#006a60, #82d5c8); --on-primary: light-dark(#fff, #003731);
+    --primary-container: light-dark(#9ef2e4, #005048); --on-primary-container: light-dark(#005048, #9ef2e4);
+    --secondary-container: light-dark(#cce8e2, #334b47); --on-secondary-container: light-dark(#334b47, #cce8e2);
+    --surface: light-dark(#f4fbf8, #0e1513); --on-surface: light-dark(#161d1c, #dde4e1);
+    --on-surface-variant: light-dark(#3f4947, #bec9c6); --outline-variant: light-dark(#bec9c6, #3f4947);
+    --container-low: light-dark(#eff5f2, #161d1c); --container: light-dark(#e9efec, #1a2120);
+    --container-high: light-dark(#e3eae7, #252b2a); --container-highest: light-dark(#d5dcd9, #303635);
+    --error: light-dark(#ba1a1a, #ffb4ab); --on-error: light-dark(#fff, #690005);
+    --error-container: light-dark(#ffdad6, #93000a); --on-error-container: light-dark(#93000a, #ffdad6);
+    --spring: cubic-bezier(.34, 1.4, .64, 1);
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"] { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100dvh; background: var(--surface); color: var(--on-surface);
+    font: 400 16px/1.5 "Google Sans", Roboto, system-ui, sans-serif; }
+  h1, h2, p { margin: 0; font-weight: 500; }
+  svg { display: block; }
+  .icon { width: 24px; height: 24px; fill: currentColor; flex: none; }
+
+  button { font: inherit; font-weight: 500; border: 0; color: inherit; background: none; cursor: pointer; position: relative;
+    overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 8px; touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent; transition: border-radius .25s var(--spring), background-color .2s, color .2s; }
+  button::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity .15s; }
+  @media (hover: hover) { button:hover:enabled::after { opacity: .08; } }
+  button:active:enabled::after { opacity: .12; }
+  button:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  button:disabled { cursor: default; color: color-mix(in srgb, var(--on-surface) 38%, transparent);
+    background: color-mix(in srgb, var(--on-surface) 10%, transparent); }
+  .filled { background: var(--primary); color: var(--on-primary); height: 56px; padding: 0 28px; border-radius: 28px; }
+  .tonal { background: var(--secondary-container); color: var(--on-secondary-container); height: 48px; padding: 0 20px; border-radius: 24px; }
+  .filled:active, .tonal:active { border-radius: 14px; }
+  .icon-button { width: 48px; height: 48px; border-radius: 24px; color: var(--on-surface-variant); }
+
+  .bar { display: flex; align-items: center; gap: 8px; max-width: 1280px; margin: 0 auto;
+    padding: max(12px, env(safe-area-inset-top)) 16px 12px 24px; }
+  .bar h1 { font-size: 24px; line-height: 32px; margin-right: auto; }
+  main { max-width: 1280px; margin: 0 auto; padding: 4px 16px max(24px, env(safe-area-inset-bottom)); }
+  .msg { background: var(--error-container); color: var(--on-error-container); border-radius: 16px; padding: 12px 16px; }
+  .msg:empty { display: none; }
+  .msg p + p { margin-top: 6px; }
+  #note { max-width: 440px; margin: 0 auto 16px; }
+
+  #intro { max-width: 440px; margin: 4vh auto 0; text-align: center; display: grid; justify-items: center; gap: 12px; }
+  #intro h2 { font-size: 28px; line-height: 36px; margin-top: 8px; }
+  #intro p { color: var(--on-surface-variant); font-weight: 400; max-width: 34ch; }
+  #intro button { margin-top: 12px; }
+  .badge { width: 144px; height: 144px; display: grid; place-items: center; background: var(--primary-container); color: var(--on-primary-container);
+    border-radius: 48px; }
+  .badge .icon { width: 64px; height: 64px; }
+
+  /* View switch, phones only */
+  #views { display: none; }
+  .group { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; }
+  .group button { height: 56px; padding: 0 4px; background: var(--container-highest); color: var(--on-surface-variant); border-radius: 8px; font-size: 15px; }
+  .group button:first-child { border-radius: 28px 8px 8px 28px; }
+  .group button:last-child { border-radius: 8px 28px 28px 8px; }
+  .group button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); border-radius: 28px; }
+  .group button[aria-pressed="true"]:disabled { background: color-mix(in srgb, var(--primary) 35%, transparent); color: var(--on-surface); }
+
+  /* Phone: one panel. Tablet: both on top, pumps below. Desktop: left, both, right. */
+  #panels { display: grid; gap: 16px; }
+  #panels.single { max-width: 440px; margin: 0 auto; }
+  .panel { container-type: inline-size; background: var(--container-low); border-radius: 32px; padding: 20px; min-width: 0; }
+  #both { background: var(--container); }
+  .body { display: grid; gap: 20px; }
+  .controls { display: grid; gap: 16px; align-content: center; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
+  .row h2 { font-size: 22px; line-height: 28px; }
+  .battery { display: inline-flex; align-items: center; gap: 4px; color: var(--on-surface-variant); font-size: 14px; }
+  .battery .icon { width: 20px; height: 20px; }
+  .battery:has([data-battery]:empty) { visibility: hidden; }
+
+  .dial { position: relative; width: min(100%, 264px); margin: 0 auto; }
+  .dial path { fill: none; stroke: var(--container-highest); stroke-width: 14; stroke-linecap: round; transition: stroke .25s; }
+  .dial path.on { stroke: var(--primary); }
+  .face { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; text-align: center; }
+  .time { font-size: 56px; line-height: 60px; font-weight: 500; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+  .state { color: var(--on-surface-variant); font-size: 15px; line-height: 20px; max-width: 150px; }
+  .running .state { color: var(--primary); font-weight: 500; }
+  @media (prefers-reduced-motion: no-preference) {
+    .running .dial path.on { animation: breathe 2.4s ease-in-out infinite; }
+    @keyframes breathe { 50% { opacity: .6; } }
+  }
+  .pair { display: flex; gap: 28px; }
+  .pair b { display: block; font-size: 48px; line-height: 52px; font-weight: 500; }
+  .pair span { font-size: 13px; color: var(--on-surface-variant); }
+
+  .level { display: grid; grid-template-columns: 72px 1fr 72px; align-items: center; text-align: center; }
+  .level button { height: 72px; border-radius: 36px; background: var(--secondary-container); color: var(--on-secondary-container); }
+  .level button:active:enabled { border-radius: 20px; }
+  .level button:disabled { color: color-mix(in srgb, var(--on-surface) 38%, transparent); background: color-mix(in srgb, var(--on-surface) 10%, transparent); }
+  .level output { display: block; font-size: 32px; line-height: 36px; font-weight: 500; }
+  .level span { font-size: 14px; color: var(--on-surface-variant); }
+  .run { display: grid; grid-template-columns: 3fr 2fr; gap: 8px; position: sticky; bottom: 0; z-index: 1;
+    background: var(--container-low); padding-block: 8px max(8px, env(safe-area-inset-bottom)); margin-block: -8px; }
+  #both .run { background: var(--container); }
+  .run button { height: 72px; border-radius: 36px; font-size: 18px; padding: 0 8px; white-space: nowrap; }
+  .run button:active:enabled { border-radius: 20px; }
+  .run button:disabled { background: color-mix(in srgb, var(--on-surface) 10%, var(--container)); }
+  [data-stop]:enabled { background: var(--error-container); color: var(--on-error-container); }
+  .running [data-stop]:enabled { background: var(--error); color: var(--on-error); }
+  [data-start]:enabled { background: var(--primary-container); color: var(--on-primary-container); }
+  .summary { display: grid; gap: 2px; }
+  .summary p { display: grid; grid-template-columns: 3.5em 1fr auto; gap: 8px; padding: 10px 16px; background: var(--container-high); font-size: 15px; font-weight: 400; }
+  .summary p:first-child { border-radius: 16px 16px 4px 4px; }
+  .summary p:last-child { border-radius: 4px 4px 16px 16px; }
+  .summary strong { font-weight: 500; }
+  .summary i { font-style: normal; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 599px) {
+    #views:not([hidden]) { display: grid; margin-bottom: 12px; }
+    #panels.paired .panel:not(.shown) { display: none; }
+    .panel { padding: 16px; }
+    .body { gap: 12px; }
+    .controls { gap: 12px; }
+    .dial { width: min(100%, 240px); }
+    #both .dial { width: min(100%, 196px); }
+    #both .pair b { font-size: 40px; line-height: 44px; }
+    #both .state { font-size: 14px; }
+    .summary p { padding-block: 7px; }
+    .run button { height: 64px; }
+    #both .run { grid-template-columns: 1fr 1fr; }
+    #both .run button { font-size: 17px; gap: 6px; }
+  }
+  @media (min-width: 600px) {
+    main { padding-inline: 24px; }
+    .panel { padding: 24px; }
+    #panels.paired { grid-template-columns: 1fr 1fr; }
+    #both { grid-column: 1 / -1; order: -1; }
+    .panel[data-side="1"] { order: 2; }
+    #both .summary, #both .msg { display: none; } /* each pump's own card shows this */
+    @container (min-width: 560px) { .body { grid-template-columns: 264px 1fr; gap: 20px 40px; } .body > .row { grid-column: 1 / -1; } }
+  }
+  @media (min-width: 1040px) {
+    main { padding-top: 16px; }
+    #panels.paired { grid-template-columns: 1fr 1.2fr 1fr; align-items: start; }
+    #both { grid-column: auto; order: 1; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 11h14v2H5z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.2-6.5a1 1 0 0 0 0-1.7L9.500 4.600A1 1 0 0 0 8 5.500z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.500"/></symbol>
+  <symbol id="i-battery" viewBox="0 0 24 24"><path d="M10 2h4v2h1.500A1.500 1.500 0 0 1 17 5.500v15a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 7 20.500v-15A1.500 1.500 0 0 1 8.500 4H10z"/></symbol>
+  <symbol id="i-bluetooth" viewBox="0 0 24 24"><path d="M11 2.500 17.800 8l-4.900 4 4.900 4L11 21.500v-7.900l-4 3.300-1.300-1.500L10 12 5.700 8.600 7 7.100l4 3.300zm2 4.200v3.700L15.200 8.500zm0 6.900v3.700l2.200-1.800z"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2v14a7 7 0 0 1 0-14z"/></symbol>
+  <symbol id="i-light" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v4h-2zm0 18h2v4h-2zM1 11h4v2H1zm18 0h4v2h-4zM3.500 4.900l1.400-1.400 2.800 2.800-1.400 1.400zm12.800 12.800 1.400-1.400 2.800 2.800-1.400 1.400zM4.900 20.500l-1.400-1.400 2.800-2.800 1.400 1.400zM17.700 7.700l-1.400-1.400 2.800-2.800 1.400 1.400z"/></symbol>
+  <symbol id="i-dark" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></symbol>
+</svg>
+
+<header class="bar">
+  <h1>Pump</h1>
+  <button id="add" class="tonal" hidden><svg class="icon"><use href="#i-plus"/></svg>Add pump</button>
+  <button id="theme" class="icon-button"><svg class="icon"><use href="#i-auto"/></svg></button>
+</header>
+<main>
+  <div id="note" class="msg" role="alert"></div>
+  <section id="intro">
+    <div class="badge"><svg class="icon"><use href="#i-bluetooth"/></svg></div>
+    <h2>Connect your pump</h2>
+    <p>Turn it on and close the Momcozy app first. Connecting never starts the pump.</p>
+    <button id="first" class="filled">Connect</button>
+  </section>
+  <div id="views" class="group" role="group" aria-label="Show" hidden>
+    <button data-view="0">Left</button><button data-view="both">Both</button><button data-view="1">Right</button>
+  </div>
+  <div id="panels" class="single">
+    <section id="both" class="panel" aria-label="Both pumps" hidden></section>
+  </div>
+</main>
+
+<template id="panel">
+  <div class="body">
+    <div class="row"><h2 data-title>Pump</h2><span class="battery"><svg class="icon"><use href="#i-battery"/></svg><span data-battery></span></span></div>
+    <div class="dial"><svg viewBox="0 0 264 264" aria-hidden="true"></svg><div class="face"></div></div>
+    <div class="controls">
+      <div data-msg class="msg" role="alert"></div>
+      <div class="level">
+        <button data-down aria-label="Lower level"><svg class="icon"><use href="#i-minus"/></svg></button>
+        <div><output data-level>–</output><span data-level-label>Level</span></div>
+        <button data-up aria-label="Raise level"><svg class="icon"><use href="#i-plus"/></svg></button>
+      </div>
+      <div class="group" role="group" aria-label="Mode">
+        <button data-mode="1">Massage</button><button data-mode="2">Expression</button><button data-mode="3">Mixed</button>
+      </div>
+      <div class="run">
+        <button data-stop><svg class="icon"><use href="#i-stop"/></svg><span>Stop</span></button>
+        <button data-start><svg class="icon"><use href="#i-play"/></svg><span>Start</span></button>
+      </div>
+      <button data-reconnect class="tonal" hidden>Reconnect</button>
+    </div>
+  </div>
+</template>
+
+<script type="module">
+import * as m5 from "./m5.js";
+
+const $ = (s, el = document) => el.querySelector(s);
+const demo = new URLSearchParams(location.search).has("demo");
+const cards = new Map();
+const ERRORS = { 1: "Battery is low.", 5: "Battery is too hot or cold.", 11: "The pump motor is stuck." };
+const STATES = { 0: "Stopped", 1: "Running", 2: "Charging", 3: "Turning off", 5: "Program finished", 8: "Running, charging" };
+
+// A link is { open(onData, onClose) -> write function }.
+const bluetoothLink = (device) => ({
+  async open(onData, onClose) {
+    device.addEventListener("gattserverdisconnected", onClose, { once: true });
+    try {
+      const service = await (await device.gatt.connect()).getPrimaryService(m5.SERVICE);
+      const out = await service.getCharacteristic(m5.WRITE);
+      const input = await service.getCharacteristic(m5.NOTIFY);
+      input.oncharacteristicvaluechanged = (e) => {
+        const v = e.target.value;
+        onData(new Uint8Array(v.buffer, v.byteOffset, v.byteLength));
+      };
+      await input.startNotifications();
+      await new Promise((r) => setTimeout(r, 500));
+      return (bytes) => out.writeValueWithoutResponse(bytes);
+    } catch (e) {
+      device.removeEventListener("gattserverdisconnected", onClose);
+      device.gatt.disconnect();
+      throw e;
+    }
+  },
+  close: () => device.gatt.disconnect(),
+});
+
+async function demoLink(side) {
+  const { FakePump } = await import("./sim.js");
+  let pump;
+  return {
+    async open(onData, onClose) {
+      pump?.close();
+      pump = new FakePump(onData);
+      pump.delay = 60;
+      pump.state[2] = side;
+      window.demoPump = Object.assign(pump, { drop: onClose });
+      return (b) => pump.write(b);
+    },
+    close() {},
+  };
+}
+
+// Text is only written when it changes, so screen readers aren't spammed.
+const put = (el, text) => { if (el.textContent !== String(text)) el.textContent = text; };
+const clock = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`;
+
+// Nine arc segments from one angle to another (degrees, clockwise from the right).
+function arcs(svg, from, to, cls) {
+  const step = (to - from) / 9, gap = Math.sign(step) * 4.6;
+  const at = (a) => [132 + 118 * Math.cos(a * Math.PI / 180), 132 + 118 * Math.sin(a * Math.PI / 180)].map((n) => n.toFixed(2)).join(" ");
+  for (let i = 0; i < 9; i++) {
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    p.setAttribute("class", cls);
+    p.setAttribute("d", `M${at(from + i * step + gap)} A118 118 0 0 ${step > 0 ? 1 : 0} ${at(from + (i + 1) * step - gap)}`);
+    svg.append(p);
+  }
+}
+const light = (el, cls, level) => el.querySelectorAll(`path.${cls}`).forEach((p, i) => p.classList.toggle("on", i < level));
+
+function paintModes(el, locked, isOn) {
+  for (const b of el.querySelectorAll("[data-mode]")) {
+    b.disabled = locked;
+    b.setAttribute("aria-pressed", String(isOn(+b.dataset.mode)));
+  }
+}
+
+class Card {
+  connected = false;
+  stopping = false;
+  message = "";
+  constructor(link) {
+    this.link = link;
+    this.el = document.createElement("article");
+    this.el.className = "panel";
+    this.el.append($("#panel").content.cloneNode(true));
+    this.at(".face").innerHTML = '<p data-time class="time"></p><p data-state class="state"></p>';
+    arcs(this.at(".dial svg"), 135, 405, "seg");
+    $("#panels").append(this.el);
+    const on = (sel, fn) => this.at(sel).addEventListener("click", fn);
+    on("[data-down]", () => this.run(() => this.session.changeLevel(-1)));
+    on("[data-up]", () => this.run(() => this.session.changeLevel(1)));
+    on("[data-start]", () => this.run(() => this.session.start()));
+    on("[data-stop]", () => this.stop());
+    on("[data-reconnect]", () => this.connect());
+    for (const b of this.el.querySelectorAll("[data-mode]"))
+      b.addEventListener("click", () => this.run(() => this.session.setMode(+b.dataset.mode)));
+    setInterval(() => this.paint(), 500);
+    setInterval(() => { if (this.connected && !this.session.busy && !this.stopping) this.session.refresh().catch(() => {}); }, 20000);
+  }
+  at(sel) { return $(sel, this.el); }
+  say(text = "") { this.message = text; put(this.at("[data-msg]"), text); }
+
+  async connect() {
+    this.say();
+    this.connecting = true;
+    this.paint();
+    try {
+      let session;
+      const write = await this.link.open((b) => session?.receive(b), () => this.lost(session));
+      session = this.session = new m5.Session(write, () => this.paint());
+      await session.handshake();
+      this.connected = true;
+    } catch (e) {
+      this.connected = false;
+      this.link.close();
+      this.say(`Couldn't connect. ${friendly(e)}`);
+    }
+    this.connecting = false;
+    this.paint();
+  }
+  lost(session) {
+    if (session !== this.session || !this.connected) return;
+    this.connected = false;
+    const s = session.last?.status;
+    this.say(s === 3 ? "The pump turned off."
+      : s === 0 || s === 5 ? "Disconnected. The pump was stopped, so it may have turned off or gone out of range."
+      : "Connection lost. The pump may still be running, so use its buttons.");
+    this.paint();
+  }
+  async run(action) {
+    if (this.session.busy || this.stopping) return;
+    this.say();
+    const p = action();
+    this.paint();
+    try { await p; } catch (e) { if (this.connected && !this.stopping) this.say(friendly(e)); }
+    this.paint();
+  }
+  async stop() {
+    if (this.stopping) return;
+    this.stopping = true;
+    this.say();
+    this.paint();
+    try { await this.session.stop(); } catch (e) { if (this.connected) this.say(friendly(e)); }
+    this.stopping = false;
+    this.paint();
+  }
+  get live() { return this.connected && Boolean(this.session?.last); }
+  get locked() { return !this.live || this.session.busy || this.stopping || this.session.last.status === 3; }
+  get side() { return this.session?.last?.side; }
+  get name() { return this.side === 1 ? "Right" : this.side === 0 ? "Left" : "Pump"; }
+  get running() { return this.live && m5.isRunning(this.session.last); }
+  get level() { return this.live ? m5.activeLevel(this.session.last) : 0; }
+  get time() {
+    if (!this.live) return "–:––";
+    return clock(this.session.last.totalTime + (this.running ? Math.floor((Date.now() - this.session.lastAt) / 1000) : 0));
+  }
+  get state() {
+    const s = this.session?.last;
+    if (this.connecting) return "Connecting…";
+    if (!this.live) return "Not connected";
+    if (this.stopping) return "Stopping…";
+    if (s.error) return ERRORS[s.error] ?? `Pump fault ${s.error}`;
+    return s.mode === 4 ? `${STATES[s.status] ?? "Unknown state"}, custom program` : STATES[s.status] ?? "Unknown state";
+  }
+  paint() {
+    const { live, locked, running, level } = this, s = this.session?.last;
+    this.el.dataset.side = this.side ?? "";
+    this.el.classList.toggle("running", running);
+    put(this.at("[data-title]"), this.name);
+    put(this.at("[data-battery]"), live ? `${s.battery}%` : "");
+    put(this.at("[data-state]"), this.state);
+    put(this.at("[data-time]"), this.time);
+    put(this.at("[data-level]"), live ? level : "–");
+    light(this.el, "seg", level);
+    this.at("[data-down]").disabled = locked || level <= 1;
+    this.at("[data-up]").disabled = locked || level >= m5.MAX_LEVEL;
+    this.at("[data-start]").disabled = locked || running;
+    this.at("[data-stop]").disabled = !live; // always available while connected
+    paintModes(this.el, locked, (m) => live && s.mode === m);
+    this.at("[data-reconnect]").hidden = this.connected || this.connecting;
+    paintBoth();
+    keepAwake();
+  }
+}
+
+// Screen stays on while a pump runs. The browser drops the lock when the page is hidden.
+let lock = null, asking = false;
+async function keepAwake() {
+  const want = !document.hidden && all().some((c) => c.running);
+  if (!want) { lock?.release(); lock = null; return; }
+  if (lock || asking || !navigator.wakeLock) return;
+  asking = true;
+  try {
+    lock = await navigator.wakeLock.request("screen");
+    lock.addEventListener("release", () => { lock = null; });
+  } catch {} // e.g. battery saver
+  asking = false;
+}
+document.addEventListener("visibilitychange", () => {
+  keepAwake();
+  if (!document.hidden) for (const c of all()) if (c.connected && !c.session.busy && !c.stopping) c.session.refresh().catch(() => {});
+});
+
+// Each pump still gets its own command, with its own checks and messages.
+const both = $("#both");
+const all = () => [...cards.values()];
+both.append($("#panel").content.cloneNode(true));
+put($("[data-title]", both), "Both pumps");
+put($("[data-level-label]", both), "Level, both");
+put($("[data-stop] span", both), "Stop both");
+put($("[data-start] span", both), "Start both");
+$("[data-down]", both).ariaLabel = "Lower level on both";
+$("[data-up]", both).ariaLabel = "Raise level on both";
+$(".face", both).innerHTML = '<div class="pair"><div><b data-l></b><span>Left</span></div><div><b data-r></b><span>Right</span></div></div><p data-state class="state"></p>';
+arcs($(".dial svg", both), 100, 260, "l");
+arcs($(".dial svg", both), 80, -80, "r");
+const summary = document.createElement("div");
+summary.className = "summary";
+summary.innerHTML = "<p><strong></strong><span></span><i></i></p>".repeat(2);
+$(".controls", both).prepend(summary);
+
+const onBoth = (sel, fn) => $(sel, both).addEventListener("click", () => all().filter((c) => c.live).forEach(fn));
+onBoth("[data-stop]", (c) => c.stop());
+onBoth("[data-start]", (c) => c.run(() => c.session.start()));
+onBoth("[data-down]", (c) => c.run(() => c.session.changeLevel(-1)));
+onBoth("[data-up]", (c) => c.run(() => c.session.changeLevel(1)));
+for (const b of both.querySelectorAll("[data-mode]"))
+  onBoth(`[data-mode="${b.dataset.mode}"]`, (c) => c.run(() => c.session.setMode(+b.dataset.mode)));
+
+let view = "both";
+$("#views").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-view]");
+  if (b) { view = b.dataset.view; paintBoth(); }
+});
+
+function paintBoth() {
+  const list = all().sort((a, b) => (a.side ?? 0) - (b.side ?? 0)); // left first
+  const paired = list.length > 1;
+  both.hidden = $("#views").hidden = !paired;
+  $("#panels").className = paired ? "paired" : "single";
+  $("#add").hidden = !list.length || paired;
+  if (!paired) return;
+  const [left, right] = list;
+  both.classList.toggle("shown", view === "both");
+  left.el.classList.toggle("shown", view === "0");
+  right.el.classList.toggle("shown", view === "1");
+  for (const b of $("#views").children) b.setAttribute("aria-pressed", String(b.dataset.view === view));
+
+  const live = list.filter((c) => c.live), running = list.filter((c) => c.running).length;
+  const locked = list.some((c) => c.locked);
+  both.classList.toggle("running", running > 0);
+  put($("[data-state]", both), list.some((c) => c.stopping) ? "Stopping…" : live.length < list.length ? "Not all connected"
+    : running === list.length ? "Running" : running ? "Only one running" : "Stopped");
+  put($("[data-l]", both), left.level || "–");
+  put($("[data-r]", both), right.level || "–");
+  light(both, "l", left.level);
+  light(both, "r", right.level);
+  put($("[data-level]", both), left.level === right.level ? left.level || "–" : `${left.level || "–"} · ${right.level || "–"}`);
+  $("[data-down]", both).disabled = locked || live.every((c) => c.level <= 1);
+  $("[data-up]", both).disabled = locked || live.every((c) => c.level >= m5.MAX_LEVEL);
+  $("[data-start]", both).disabled = locked || running === list.length;
+  $("[data-stop]", both).disabled = !live.length; // still works if only one is connected
+  paintModes(both, locked, (m) => live.length > 0 && live.every((c) => c.session.last.mode === m));
+  list.slice(0, 2).forEach((c, i) => {
+    const [name, state, info] = summary.children[i].children;
+    put(name, c.name);
+    put(state, c.state);
+    put(info, c.live ? `${c.time}  ·  ${c.session.last.battery}%` : "");
+  });
+  put($("[data-msg]", both), list.filter((c) => c.message).map((c) => `${c.name}: ${c.message}`).join(" "));
+}
+
+function friendly(e) {
+  return e instanceof DOMException ? "Check that the pump is on, nearby, and not connected to the Momcozy app." : e.message;
+}
+
+async function add() {
+  put($("#note"), "");
+  let id = "demo" + cards.size, link;
+  try {
+    if (demo) link = await demoLink(cards.size ? 0 : 1);
+    else {
+      const device = await navigator.bluetooth.requestDevice({
+        filters: [{ manufacturerData: [{ companyIdentifier: m5.COMPANY_ID }] }, { namePrefix: "M5PRO" }],
+        optionalServices: [m5.SERVICE],
+      });
+      id = device.id;
+      link = bluetoothLink(device);
+    }
+  } catch (e) {
+    if (e.name !== "NotFoundError") put($("#note"), "Bluetooth isn't available. Check that it's on and that Chrome is allowed to use it.");
+    return; // NotFoundError: the picker was closed
+  }
+  $("#intro").hidden = true;
+  let card = cards.get(id);
+  if (!card) cards.set(id, (card = new Card(link)));
+  if (!card.connected && !card.connecting) card.connect();
+}
+$("#add").addEventListener("click", add);
+$("#first").addEventListener("click", add);
+
+const THEMES = { auto: "Theme: same as device", light: "Theme: light", dark: "Theme: dark" };
+function setTheme(name) {
+  if (!THEMES[name]) name = "auto";
+  document.documentElement.dataset.theme = name;
+  $("#theme use").setAttribute("href", "#i-" + name);
+  $("#theme").ariaLabel = $("#theme").title = THEMES[name];
+  $('meta[name="theme-color"]').content = getComputedStyle(document.body).backgroundColor;
+}
+$("#theme").addEventListener("click", () => {
+  const names = Object.keys(THEMES), next = names[(names.indexOf(document.documentElement.dataset.theme) + 1) % 3];
+  setTheme(next);
+  try { localStorage.setItem("theme", next); } catch {}
+});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => setTheme(document.documentElement.dataset.theme));
+setTheme(document.documentElement.dataset.theme);
+
+// Offline copy. Skipped on localhost so local edits always show; add ?sw to test it there.
+if ("serviceWorker" in navigator && (location.protocol === "https:" || new URLSearchParams(location.search).has("sw")))
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+
+if (demo) document.title = $("h1").textContent = "Simulated";
+else if (!navigator.bluetooth) {
+  $("#first").disabled = true;
+  put($("#note"), "This browser can't use Bluetooth. Open this page in Chrome on a computer or Android phone.");
+}
+</script>
+</body>
+</html>
