@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Pump</title>
+<title>OpenMomcozy</title>
 <script>
   try { document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto"; } catch {}
 </script>
@@ -54,8 +54,10 @@
   .bar { display: flex; align-items: center; gap: 8px; max-width: 1280px; margin: 0 auto;
     padding: max(12px, env(safe-area-inset-top)) 16px 12px 24px; }
   .bar h1 { font-size: 24px; line-height: 32px; margin-right: auto; }
+  .bar small { margin-left: 8px; font-size: 14px; font-weight: 400; color: var(--on-surface-variant); }
   main { max-width: 1280px; margin: 0 auto; padding: 4px 16px max(24px, env(safe-area-inset-bottom)); }
   .msg { background: var(--error-container); color: var(--on-error-container); border-radius: 16px; padding: 12px 16px; }
+  .msg.calm { background: var(--container-high); color: var(--on-surface); }
   .msg:empty { display: none; }
   .msg p + p { margin-top: 6px; }
   #note { max-width: 440px; margin: 0 auto 16px; }
@@ -122,10 +124,86 @@
   [data-start]:enabled { background: var(--primary-container); color: var(--on-primary-container); }
   .summary { display: grid; gap: 2px; }
   .summary p { display: grid; grid-template-columns: 3.5em 1fr auto; gap: 8px; padding: 10px 16px; background: var(--container-high); font-size: 15px; font-weight: 400; }
+  :lang(es) .summary p { grid-template-columns: 5em 1fr auto; }
   .summary p:first-child { border-radius: 16px 16px 4px 4px; }
   .summary p:last-child { border-radius: 4px 4px 16px 16px; }
   .summary strong { font-weight: 500; }
   .summary i { font-style: normal; font-variant-numeric: tabular-nums; }
+
+  .row .icon-button { margin: -10px -12px -10px -8px; }
+  .row h2 { margin-right: auto; }
+  #add { display: flex; margin: 16px auto 0; }
+  .text { color: var(--primary); height: 48px; padding: 0 16px; border-radius: 24px; }
+  .danger { color: var(--error); }
+
+  #unsaved { display: flex; align-items: center; gap: 12px; max-width: 560px; margin: 0 auto 12px; padding: 10px 10px 10px 20px;
+    background: var(--secondary-container); color: var(--on-secondary-container); border-radius: 24px; }
+  #unsaved p { margin-right: auto; line-height: 20px; }
+  #unsaved small { display: block; font-size: 14px; font-weight: 400; }
+  #unsaved button { height: 44px; padding: 0 20px; white-space: nowrap; }
+
+  #menu { margin: 0; border: 0; padding: 8px 0; min-width: 200px; border-radius: 16px; background: var(--container-high); color: var(--on-surface);
+    box-shadow: 0 2px 6px 2px rgb(0 0 0 / .15); inset: auto; }
+  #menu button { width: 100%; height: 48px; padding: 0 20px; justify-content: flex-start; font-weight: 400; }
+  #snack { position: fixed; z-index: 5; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: center; gap: 8px;
+    width: max-content; max-width: calc(100vw - 32px); min-height: 48px; padding: 4px 8px 4px 16px; border-radius: 12px; background: var(--on-surface); color: var(--surface); }
+  #snack button { color: inherit; text-decoration: underline; text-underline-offset: 3px; height: 40px; padding: 0 12px; }
+
+  dialog { border: 0; padding: 0; color: var(--on-surface); background: var(--container-low); }
+  dialog::backdrop { background: rgb(0 0 0 / .4); }
+  #sheet { width: 100%; max-width: 560px; max-height: calc(100dvh - 24px); margin: auto auto 0; border-radius: 28px 28px 0 0; overflow: auto; }
+  #sheet form { display: grid; gap: 12px; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); }
+  .top { display: flex; align-items: center; gap: 4px; }
+  .top h2 { font-size: 22px; line-height: 28px; margin-right: auto; }
+  input { font: inherit; color: inherit; }
+  input:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  .field { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 16px; border-radius: 16px; background: var(--container-high); }
+  .field > :first-child { margin-right: auto; font-weight: 500; }
+  .field input { border: 0; border-radius: 8px; background: var(--container-low); height: 40px; padding: 0 8px; text-align: center; }
+  .field input[type="number"] { width: 64px; }
+  input[type="number"] { appearance: textfield; }
+  input::-webkit-inner-spin-button { appearance: none; }
+  .milk { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+  .amount { position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 8px; padding: 16px 12px; border-radius: 28px; background: var(--container-high); text-align: center; }
+  .amount::before { content: ""; position: absolute; z-index: -1; inset: auto 0 0; height: calc(var(--fill, 0) * 100%); background: var(--primary-container); transition: height .25s; }
+  .amount label { display: flex; align-items: baseline; justify-content: center; gap: 4px; }
+  .amount label input { field-sizing: content; min-width: 1.2ch; max-width: 2.1em; border: 0; border-radius: 12px; background: none; text-align: center; font-size: 44px; line-height: 52px; height: 56px; font-weight: 500; padding: 0; }
+  .steps { display: flex; justify-content: center; gap: 8px; }
+  .steps button { width: 56px; height: 48px; border-radius: 24px; background: var(--container-low); }
+  .amount [type="range"] { width: 100%; height: 48px; margin: 0; appearance: none; background: none; touch-action: pan-y; cursor: pointer; }
+  .amount ::-webkit-slider-runnable-track { height: 16px; border-radius: 8px;
+    background: linear-gradient(to right, var(--primary) calc(var(--fill, 0) * 100%), var(--container-low) 0); }
+  .amount ::-webkit-slider-thumb { appearance: none; width: 6px; height: 40px; margin-top: -12px; border-radius: 3px; background: var(--primary); box-shadow: 0 0 0 4px var(--container-high); }
+  .total { display: flex; justify-content: space-between; padding: 0 16px; font-weight: 500; font-size: 18px; }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .actions .filled { flex: 1; max-width: 260px; }
+  .actions .text { height: 56px; margin-right: auto; }
+
+  #ask { width: min(400px, calc(100vw - 48px)); border-radius: 28px; background: var(--container-high); }
+  #ask form { display: grid; gap: 16px; padding: 24px; }
+  #ask h2 { font-size: 24px; line-height: 32px; }
+  #ask p { font-weight: 400; color: var(--on-surface-variant); }
+  #ask div { display: grid; gap: 8px; margin-top: 8px; }
+
+  #history { width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; background: var(--surface); }
+  #history > div { max-width: 640px; margin: 0 auto; padding: max(12px, env(safe-area-inset-top)) 16px 88px; }
+  #history .top { min-height: 48px; margin-bottom: 12px; }
+  .today { padding: 20px 24px; border-radius: 28px; background: var(--primary-container); color: var(--on-primary-container); }
+  .today b { display: block; font-size: 48px; line-height: 56px; font-weight: 500; }
+  #days h3 { display: flex; justify-content: space-between; margin: 24px 16px 8px; font-size: 15px; font-weight: 500; color: var(--on-surface-variant); }
+  #days ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; border-radius: 24px; overflow: hidden; }
+  #days li button { width: 100%; min-height: 72px; padding: 8px 20px; justify-content: flex-start; gap: 16px; text-align: left; background: var(--container); border-radius: 4px; }
+  #days li span { margin-right: auto; line-height: 20px; }
+  #days li small { display: block; font-size: 14px; font-weight: 400; color: var(--on-surface-variant); }
+  #days li b { font-weight: 500; font-size: 18px; white-space: nowrap; }
+  .empty { text-align: center; padding: 48px 16px; }
+  .empty p, .foot { color: var(--on-surface-variant); font-weight: 400; }
+  .foot { font-size: 14px; margin: 24px 16px 0; }
+  @media (min-width: 600px) { #sheet { margin: auto; border-radius: 28px; } #sheet form { padding: 24px; } }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[open] { animation: rise .3s cubic-bezier(.05, .7, .1, 1); }
+    @keyframes rise { from { opacity: 0; transform: translateY(48px); } }
+  }
 
   @media (max-width: 599px) {
     #views:not([hidden]) { display: grid; margin-bottom: 12px; }
@@ -140,7 +218,7 @@
     .summary p { padding-block: 7px; }
     .run button { height: 64px; }
     #both .run { grid-template-columns: 1fr 1fr; }
-    #both .run button { font-size: 17px; gap: 6px; }
+    #both .run button { font-size: 16px; gap: 4px; padding: 0 4px; }
   }
   @media (min-width: 600px) {
     main { padding-inline: 24px; }
@@ -168,21 +246,26 @@
   <symbol id="i-bluetooth" viewBox="0 0 24 24"><path d="M11 2.500 17.800 8l-4.900 4 4.900 4L11 21.500v-7.900l-4 3.300-1.300-1.500L10 12 5.700 8.600 7 7.100l4 3.300zm2 4.200v3.700L15.200 8.500zm0 6.900v3.700l2.200-1.800z"/></symbol>
   <symbol id="i-auto" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 2v14a7 7 0 0 1 0-14z"/></symbol>
   <symbol id="i-light" viewBox="0 0 24 24"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM11 1h2v4h-2zm0 18h2v4h-2zM1 11h4v2H1zm18 0h4v2h-4zM3.500 4.900l1.400-1.400 2.800 2.800-1.400 1.400zm12.800 12.800 1.400-1.400 2.800 2.800-1.400 1.400zM4.900 20.500l-1.400-1.400 2.800-2.800 1.400 1.400zM17.700 7.700l-1.400-1.400 2.800-2.800 1.400 1.400z"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="12" cy="5.500" r="1.800"/><circle cx="12" cy="12" r="1.800"/><circle cx="12" cy="18.500" r="1.800"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m12 10.600 5.300-5.300 1.400 1.400-5.300 5.300 5.300 5.300-1.400 1.400-5.300-5.300-5.300 5.300-1.400-1.400 5.300-5.300-5.300-5.300 1.400-1.400z"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 2a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm1 2v4.600l3.200 3.200-1.400 1.400L11 12.400V7z"/></symbol>
   <symbol id="i-dark" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></symbol>
 </svg>
 
 <header class="bar">
-  <h1>Pump</h1>
-  <button id="add" class="tonal" hidden><svg class="icon"><use href="#i-plus"/></svg>Add pump</button>
+  <h1>OpenMomcozy<small hidden>demo</small></h1>
+  <button id="open-history" class="icon-button" aria-label="History"><svg class="icon"><use href="#i-history"/></svg></button>
   <button id="theme" class="icon-button"><svg class="icon"><use href="#i-auto"/></svg></button>
 </header>
 <main>
   <div id="note" class="msg" role="alert"></div>
+  <section id="unsaved" hidden><p>Unsaved session<small></small></p><button class="filled">Save</button></section>
   <section id="intro">
     <div class="badge"><svg class="icon"><use href="#i-bluetooth"/></svg></div>
     <h2>Connect your pump</h2>
     <p>Turn it on and close the Momcozy app first. Connecting never starts the pump.</p>
     <button id="first" class="filled">Connect</button>
+    <p class="foot">Unofficial app, not affiliated with Momcozy.</p>
   </section>
   <div id="views" class="group" role="group" aria-label="Show" hidden>
     <button data-view="0">Left</button><button data-view="both">Both</button><button data-view="1">Right</button>
@@ -190,11 +273,47 @@
   <div id="panels" class="single">
     <section id="both" class="panel" aria-label="Both pumps" hidden></section>
   </div>
+  <button id="add" class="tonal" hidden><svg class="icon"><use href="#i-plus"/></svg>Add pump</button>
 </main>
+
+<div id="menu" popover><button></button></div>
+
+<dialog id="history" aria-labelledby="history-title"><div>
+  <div class="top"><button data-close class="icon-button" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button><h2 id="history-title">History</h2><button id="export" class="text">Export</button></div>
+  <section class="today"><p>Today</p><b></b><p></p></section>
+  <div id="days"></div>
+  <div class="empty"><h2>No sessions yet</h2><p>Saved sessions will appear here.</p></div>
+  <p class="foot">Saved only on this device. Export now and then to keep a backup.</p>
+</div></dialog>
+
+<dialog id="sheet" aria-labelledby="sheet-title"><form novalidate>
+  <div class="top"><h2 id="sheet-title"></h2><button type="button" data-close class="icon-button" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
+  <div data-error class="msg" role="alert"></div>
+  <div class="milk"></div>
+  <p class="total"><span>Total</span><output></output></p>
+  <div class="field"><span>Duration</span><input data-min type="number" inputmode="numeric" min="0" max="599" aria-label="Minutes"><span>min</span><input data-sec type="number" inputmode="numeric" min="0" max="59" aria-label="Seconds"><span>s</span></div>
+  <label class="field"><span>Started</span><input data-at type="datetime-local"></label>
+  <div class="actions"><button type="button" data-remove class="text danger"></button><button class="filled">Save</button></div>
+</form></dialog>
+
+<dialog id="ask" aria-labelledby="ask-title"><form method="dialog">
+  <h2 id="ask-title">A pump is running</h2>
+  <p>If you leave it running, you can only stop it with its own button.</p>
+  <div><button value="stop" class="filled">Stop and disconnect</button><button value="leave" class="tonal">Leave running</button><button value="" class="text">Cancel</button></div>
+</form></dialog>
+
+<template id="amount">
+  <div class="amount">
+    <span data-name></span>
+    <label><input type="number" inputmode="numeric" min="0" max="300"><span>ml</span></label>
+    <div class="steps"><button type="button" data-less aria-label="1 ml less"><svg class="icon"><use href="#i-minus"/></svg></button><button type="button" data-more aria-label="1 ml more"><svg class="icon"><use href="#i-plus"/></svg></button></div>
+    <input type="range" min="0" max="300" step="5">
+  </div>
+</template>
 
 <template id="panel">
   <div class="body">
-    <div class="row"><h2 data-title>Pump</h2><span class="battery"><svg class="icon"><use href="#i-battery"/></svg><span data-battery></span></span></div>
+    <div class="row"><h2 data-title>Pump</h2><span class="battery"><svg class="icon"><use href="#i-battery"/></svg><span data-battery></span></span><button data-menu class="icon-button" aria-label="More options"><svg class="icon"><use href="#i-more"/></svg></button></div>
     <div class="dial"><svg viewBox="0 0 264 264" aria-hidden="true"></svg><div class="face"></div></div>
     <div class="controls">
       <div data-msg class="msg" role="alert"></div>
@@ -217,10 +336,17 @@
 
 <script type="module">
 import * as m5 from "./m5.js";
+import * as book from "./sessions.js";
+import { t, lang, locale, localize } from "./i18n.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const demo = new URLSearchParams(location.search).has("demo");
 const cards = new Map();
+const log = new book.Log(localStorage, demo ? "demo" : "pump"); // the demo never mixes with real records
+const RETRY = 30000, POLL = 20000;
+document.documentElement.lang = lang;
+localize(document.body);
+for (const el of document.querySelectorAll("template")) localize(el.content);
 const ERRORS = { 1: "Battery is low.", 5: "Battery is too hot or cold.", 11: "The pump motor is stuck." };
 const STATES = { 0: "Stopped", 1: "Running", 2: "Charging", 3: "Turning off", 5: "Program finished", 8: "Running, charging" };
 
@@ -250,14 +376,15 @@ const bluetoothLink = (device) => ({
 
 async function demoLink(side) {
   const { FakePump } = await import("./sim.js");
-  let pump;
+  const pump = new FakePump();
+  pump.delay = 60;
+  pump.state[2] = side;
+  window.demoPump = pump;
   return {
     async open(onData, onClose) {
-      pump?.close();
-      pump = new FakePump(onData);
-      pump.delay = 60;
-      pump.state[2] = side;
-      window.demoPump = Object.assign(pump, { drop: onClose });
+      if (pump.off) throw new Error("off");
+      pump.notify = onData;
+      pump.drop = onClose;
       return (b) => pump.write(b);
     },
     close() {},
@@ -290,8 +417,12 @@ function paintModes(el, locked, isOn) {
 
 class Card {
   connected = false;
+  connecting = false;
+  retrying = false;     // trying to get a lost connection back
+  leftRunning = false;  // the user chose to disconnect and let it run
   stopping = false;
   message = "";
+  turn = 0;             // newer connection attempts cancel older ones
   constructor(link) {
     this.link = link;
     this.el = document.createElement("article");
@@ -306,40 +437,96 @@ class Card {
     on("[data-start]", () => this.run(() => this.session.start()));
     on("[data-stop]", () => this.stop());
     on("[data-reconnect]", () => this.connect());
+    on("[data-menu]", (e) => openMenu(e.currentTarget, t("Disconnect"), () => disconnect([this])));
     for (const b of this.el.querySelectorAll("[data-mode]"))
       b.addEventListener("click", () => this.run(() => this.session.setMode(+b.dataset.mode)));
     setInterval(() => this.paint(), 500);
-    setInterval(() => { if (this.connected && !this.session.busy && !this.stopping) this.session.refresh().catch(() => {}); }, 20000);
+    setInterval(() => { if (this.connected && !this.session.busy && !this.stopping) this.session.refresh().catch(() => {}); }, POLL);
   }
   at(sel) { return $(sel, this.el); }
-  say(text = "") { this.message = text; put(this.at("[data-msg]"), text); }
+  // `calm` is for news that needs no attention, such as a pump that was switched off.
+  say(text = "", calm = false) {
+    this.message = text;
+    this.calm = calm;
+    put(this.at("[data-msg]"), text);
+    this.at("[data-msg]").classList.toggle("calm", calm);
+  }
 
+  // One attempt. Only reads the pump: it never starts or changes it.
+  async attempt(ms) {
+    const turn = ++this.turn;
+    let timer;
+    const work = (async () => {
+      let session;
+      const write = await this.link.open((b) => session?.receive(b), () => this.lost(session));
+      if (turn !== this.turn) {
+        if (!this.connected && !this.connecting && !this.retrying) this.link.close();
+        throw new Error("late");
+      }
+      session = new m5.Session(write, () => { if (this.session === session && this.connected) this.track(); this.paint(); });
+      await session.handshake();
+      return session;
+    })();
+    try {
+      const limit = new Promise((_, no) => { timer = setTimeout(() => no(new Error("The pump didn't answer.")), ms); });
+      const session = await Promise.race([work, limit]);
+      if (turn !== this.turn) throw new Error("late");
+      this.session = session;
+      this.connected = true;
+      this.leftRunning = false;
+      this.track(true);
+    } catch (e) {
+      work.catch(() => {});
+      if (turn === this.turn) { this.turn++; this.link.close(); }
+      throw e;
+    } finally { clearTimeout(timer); }
+  }
   async connect() {
+    if (this.connected || this.connecting || this.retrying) return;
     this.say();
     this.connecting = true;
     this.paint();
-    try {
-      let session;
-      const write = await this.link.open((b) => session?.receive(b), () => this.lost(session));
-      session = this.session = new m5.Session(write, () => this.paint());
-      await session.handshake();
-      this.connected = true;
-    } catch (e) {
-      this.connected = false;
-      this.link.close();
-      this.say(`Couldn't connect. ${friendly(e)}`);
-    }
+    try { await this.attempt(RETRY); } catch (e) { this.say(t("Couldn't connect. {0}", friendly(e))); }
     this.connecting = false;
     this.paint();
   }
-  lost(session) {
+  // The connection dropped without being asked to.
+  async lost(session) {
     if (session !== this.session || !this.connected) return;
-    this.connected = false;
     const s = session.last?.status;
-    this.say(s === 3 ? "The pump turned off."
+    this.wasRunning = this.running;
+    this.track();
+    this.connected = false;
+    this.say(t(s === 3 ? "The pump turned off."
       : s === 0 || s === 5 ? "Disconnected. The pump was stopped, so it may have turned off or gone out of range."
-      : "Connection lost. The pump may still be running, so use its buttons.");
+      : "Connection lost. The pump may still be running, so use its buttons."), s === 3 || s === 0 || s === 5);
+    if (s !== 3) this.retry();
     this.paint();
+    askToSave();
+  }
+  async retry() {
+    const until = Date.now() + RETRY;
+    this.retrying = true;
+    while (this.retrying && Date.now() < until) {
+      try { await this.attempt(until - Date.now()); this.say(); break; } catch {}
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+    this.retrying = false;
+    this.paint();
+    askToSave();
+  }
+  disconnect() {
+    this.leftRunning = this.running;
+    this.track();
+    this.connected = this.retrying = false;
+    this.turn++;
+    this.link.close();
+    this.say(this.leftRunning ? t("Disconnected. The pump is still running.") : "");
+    this.paint();
+  }
+  // Passes the run time to the session log.
+  track(fresh = false) {
+    if (this.side === 0 || this.side === 1) log.track(this.side ? "right" : "left", this.seconds, { running: this.running, fresh, guess: this.seconds - this.session.last.totalTime });
   }
   async run(action) {
     if (this.session.busy || this.stopping) return;
@@ -354,27 +541,34 @@ class Card {
     this.stopping = true;
     this.say();
     this.paint();
-    try { await this.session.stop(); } catch (e) { if (this.connected) this.say(friendly(e)); }
+    let done = true;
+    try { await this.session.stop(); } catch (e) { done = false; if (this.connected) this.say(friendly(e)); }
     this.stopping = false;
     this.paint();
+    return done;
   }
   get live() { return this.connected && Boolean(this.session?.last); }
   get locked() { return !this.live || this.session.busy || this.stopping || this.session.last.status === 3; }
   get side() { return this.session?.last?.side; }
-  get name() { return this.side === 1 ? "Right" : this.side === 0 ? "Left" : "Pump"; }
+  get name() { return t(this.side === 1 ? "Right" : this.side === 0 ? "Left" : "Pump"); }
   get running() { return this.live && m5.isRunning(this.session.last); }
   get level() { return this.live ? m5.activeLevel(this.session.last) : 0; }
-  get time() {
-    if (!this.live) return "–:––";
-    return clock(this.session.last.totalTime + (this.running ? Math.floor((Date.now() - this.session.lastAt) / 1000) : 0));
+  // The pump doesn't report every second, so count on from its last report. Never further than
+  // the next report is due: after that, we don't know that it kept running.
+  get seconds() {
+    const since = this.running ? Math.floor((Date.now() - this.session.lastAt) / 1000) : 0;
+    return this.session.last.totalTime + Math.min(since, POLL / 1000 + 5);
   }
+  get time() { return this.live ? clock(this.seconds) : "–:––"; }
   get state() {
     const s = this.session?.last;
-    if (this.connecting) return "Connecting…";
-    if (!this.live) return "Not connected";
-    if (this.stopping) return "Stopping…";
-    if (s.error) return ERRORS[s.error] ?? `Pump fault ${s.error}`;
-    return s.mode === 4 ? `${STATES[s.status] ?? "Unknown state"}, custom program` : STATES[s.status] ?? "Unknown state";
+    if (this.connecting) return t("Connecting…");
+    if (this.retrying) return t("Reconnecting…");
+    if (!this.live) return t("Not connected");
+    if (this.stopping) return t("Stopping…");
+    if (s.error) return ERRORS[s.error] ? t(ERRORS[s.error]) : t("Pump fault {0}", s.error);
+    const name = t(STATES[s.status] ?? "Unknown state");
+    return s.mode === 4 ? t("{0}, custom program", name) : name;
   }
   paint() {
     const { live, locked, running, level } = this, s = this.session?.last;
@@ -391,7 +585,9 @@ class Card {
     this.at("[data-start]").disabled = locked || running;
     this.at("[data-stop]").disabled = !live; // always available while connected
     paintModes(this.el, locked, (m) => live && s.mode === m);
-    this.at("[data-reconnect]").hidden = this.connected || this.connecting;
+    this.at("[data-reconnect]").hidden = this.connected || this.connecting || this.retrying;
+    this.at("[data-menu]").hidden = !live && !this.retrying;
+    paintUnsaved();
     paintBoth();
     keepAwake();
   }
@@ -419,13 +615,14 @@ document.addEventListener("visibilitychange", () => {
 const both = $("#both");
 const all = () => [...cards.values()];
 both.append($("#panel").content.cloneNode(true));
-put($("[data-title]", both), "Both pumps");
-put($("[data-level-label]", both), "Level, both");
-put($("[data-stop] span", both), "Stop both");
-put($("[data-start] span", both), "Start both");
-$("[data-down]", both).ariaLabel = "Lower level on both";
-$("[data-up]", both).ariaLabel = "Raise level on both";
+put($("[data-title]", both), t("Both pumps"));
+put($("[data-level-label]", both), t("Level, both"));
+put($("[data-stop] span", both), t("Stop both"));
+put($("[data-start] span", both), t("Start both"));
+$("[data-down]", both).ariaLabel = t("Lower level on both");
+$("[data-up]", both).ariaLabel = t("Raise level on both");
 $(".face", both).innerHTML = '<div class="pair"><div><b data-l></b><span>Left</span></div><div><b data-r></b><span>Right</span></div></div><p data-state class="state"></p>';
+localize($(".face", both));
 arcs($(".dial svg", both), 100, 260, "l");
 arcs($(".dial svg", both), 80, -80, "r");
 const summary = document.createElement("div");
@@ -440,6 +637,8 @@ onBoth("[data-down]", (c) => c.run(() => c.session.changeLevel(-1)));
 onBoth("[data-up]", (c) => c.run(() => c.session.changeLevel(1)));
 for (const b of both.querySelectorAll("[data-mode]"))
   onBoth(`[data-mode="${b.dataset.mode}"]`, (c) => c.run(() => c.session.setMode(+b.dataset.mode)));
+
+$("[data-menu]", both).addEventListener("click", (e) => openMenu(e.currentTarget, t("Disconnect both"), () => disconnect(all().filter((c) => c.live || c.retrying))));
 
 let view = "both";
 $("#views").addEventListener("click", (e) => {
@@ -463,8 +662,9 @@ function paintBoth() {
   const live = list.filter((c) => c.live), running = list.filter((c) => c.running).length;
   const locked = list.some((c) => c.locked);
   both.classList.toggle("running", running > 0);
-  put($("[data-state]", both), list.some((c) => c.stopping) ? "Stopping…" : live.length < list.length ? "Not all connected"
-    : running === list.length ? "Running" : running ? "Only one running" : "Stopped");
+  put($("[data-state]", both), t(list.some((c) => c.stopping) ? "Stopping…" : !live.length ? "Not connected" : live.length < list.length ? "Not all connected"
+    : running === list.length ? "Running" : running ? "Only one running" : "Stopped"));
+  $("[data-menu]", both).hidden = !list.some((c) => c.live || c.retrying);
   put($("[data-l]", both), left.level || "–");
   put($("[data-r]", both), right.level || "–");
   light(both, "l", left.level);
@@ -482,11 +682,190 @@ function paintBoth() {
     put(info, c.live ? `${c.time}  ·  ${c.session.last.battery}%` : "");
   });
   put($("[data-msg]", both), list.filter((c) => c.message).map((c) => `${c.name}: ${c.message}`).join(" "));
+  $("[data-msg]", both).classList.toggle("calm", list.every((c) => !c.message || c.calm));
 }
 
 function friendly(e) {
-  return e instanceof DOMException ? "Check that the pump is on, nearby, and not connected to the Momcozy app." : e.message;
+  return t(e instanceof DOMException ? "Check that the pump is on, nearby, and not connected to the Momcozy app." : e.message);
 }
+
+// Menu with the one action that applies
+const menu = $("#menu");
+let menuAction = () => {};
+function openMenu(button, label, action) {
+  put(menu.firstElementChild, label);
+  menuAction = action;
+  menu.showPopover();
+  const r = button.getBoundingClientRect();
+  menu.style.top = `${r.bottom}px`;
+  menu.style.left = `${Math.max(8, r.right - menu.offsetWidth)}px`;
+  menu.firstElementChild.focus({ focusVisible: false });
+}
+menu.firstElementChild.addEventListener("click", () => { menu.hidePopover(); menuAction(); });
+
+async function disconnect(list) {
+  if (list.some((c) => c.running)) {
+    const ask = $("#ask");
+    ask.returnValue = "";
+    ask.showModal();
+    await new Promise((r) => ask.addEventListener("close", r, { once: true }));
+    if (!ask.returnValue) return;
+    if (ask.returnValue === "stop") {
+      const done = await Promise.all(list.map((c) => !c.running || c.stop()));
+      list = list.filter((_, i) => done[i]); // stay connected to one that didn't confirm the stop
+    }
+  }
+  for (const c of list) c.disconnect();
+  askToSave();
+}
+
+// ---- Sessions ----
+const sheet = $("#sheet"), historyView = $("#history");
+const date = (at, options) => new Intl.DateTimeFormat(locale, options).format(at);
+const active = () => all().some((c) => c.running || c.leftRunning || (c.retrying && c.wasRunning));
+
+// Opens the sheet by itself once every pump has finished, after a pump went away.
+function askToSave() {
+  if (active() || sheet.open || $("#ask").open) return;
+  if (log.shouldAsk()) openSheet({ draft: log.current });
+}
+// Once no pump is connected, even a short run is offered: nothing disappears without a word.
+const offered = () => log.offer(all().some((c) => c.live || c.leftRunning) ? book.MIN_SECONDS : book.SHORT_SECONDS);
+function paintUnsaved() {
+  const d = all().some((c) => c.running || c.stopping) ? null : offered();
+  $("#unsaved").hidden = !d;
+  if (d) put($("#unsaved small"), `${date(d.at, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · ${clock(book.seconds(d))}`);
+}
+$("#unsaved button").addEventListener("click", () => { if (offered()) openSheet({ draft: offered() }); });
+
+let editing = null; // { draft } for an unsaved session, { record } for a saved one
+function openSheet(what) {
+  editing = what;
+  const { draft, record } = what;
+  const at = (draft ?? record).at, secs = draft ? book.seconds(draft) : record.seconds;
+  const used = draft ? book.sides(draft) : ["left", "right"].filter((s) => record[s] !== null);
+  put($("#sheet-title"), t(draft ? "Save session" : "Edit session"));
+  put($("[data-remove]", sheet), t(draft ? "Discard" : "Delete"));
+  put($("[data-error]", sheet), "");
+  $("[data-min]", sheet).value = Math.floor(secs / 60);
+  $("[data-sec]", sheet).value = secs % 60;
+  $("[data-at]", sheet).value = `${book.dayKey(at)}T${book.hour(at)}`;
+  $(".milk", sheet).replaceChildren(...used.map((s) => amount(s, record?.[s] ?? 0)));
+  paintTotal();
+  sheet.showModal();
+  sheet.scrollTop = 0;
+}
+function amount(side, value) {
+  const el = $("#amount").content.cloneNode(true).firstElementChild;
+  const box = $("[type=number]", el), slider = $("[type=range]", el);
+  el.dataset.side = side;
+  put($("[data-name]", el), t(side === "left" ? "Left" : "Right"));
+  box.ariaLabel = slider.ariaLabel = t(side === "left" ? "Milk, left" : "Milk, right");
+  const set = (v, typing) => {
+    v = book.clampMl(v);
+    el.dataset.ml = v;
+    if (!typing) box.value = v;
+    if (typing !== "slider") slider.value = v;
+    el.style.setProperty("--fill", v / book.MAX_ML);
+    paintTotal();
+  };
+  box.addEventListener("input", () => set(box.value, true));
+  box.addEventListener("change", () => set(box.value));
+  box.addEventListener("focus", () => box.select());
+  slider.addEventListener("input", () => { box.value = slider.value; set(slider.value, "slider"); });
+  $("[data-less]", el).addEventListener("click", () => set(+el.dataset.ml - 1));
+  $("[data-more]", el).addEventListener("click", () => set(+el.dataset.ml + 1));
+  set(value);
+  return el;
+}
+const readMilk = () => Object.fromEntries([...sheet.querySelectorAll(".amount")].map((el) => [el.dataset.side, +el.dataset.ml]));
+function paintTotal() { put($(".total output", sheet), t("{0} ml", book.total(readMilk()))); }
+
+$("form", sheet).addEventListener("submit", (e) => {
+  e.preventDefault();
+  const { draft, record } = editing, old = draft ?? record;
+  const typed = $("[data-at]", sheet).value, time = new Date(typed).getTime();
+  const whole = (sel, max) => Math.max(0, Math.min(max, Math.round(+$(sel, sheet).value || 0)));
+  try {
+    log.save({
+      id: record?.id,
+      at: !time || typed === `${book.dayKey(old.at)}T${book.hour(old.at)}` ? old.at : time,
+      seconds: whole("[data-min]", 599) * 60 + whole("[data-sec]", 59),
+      left: null, right: null, ...readMilk(),
+    });
+  } catch {
+    put($("[data-error]", sheet), t("Couldn't save. This browser's storage is full or blocked."));
+    sheet.scrollTop = 0;
+    return;
+  }
+  if (draft) log.drop(draft);
+  navigator.storage?.persist?.().catch(() => {}); // ask the browser not to clear records to free space
+  sheet.close();
+  snack(t("Session saved"));
+  repaint();
+});
+$("[data-remove]", sheet).addEventListener("click", () => {
+  const { draft, record } = editing;
+  try { if (draft) log.drop(draft); else log.remove(record.id); } catch { return; }
+  sheet.close();
+  snack(t(draft ? "Session discarded" : "Session deleted"), () => { if (draft) log.putBack(draft); else log.save(record); repaint(); });
+  repaint();
+});
+for (const b of document.querySelectorAll("dialog [data-close]")) b.addEventListener("click", () => b.closest("dialog").close());
+
+function repaint() { paintUnsaved(); if (historyView.open) paintHistory(); }
+
+function paintHistory() {
+  const records = log.records(), today = book.dayKey(Date.now()), yesterday = book.dayKey(new Date().setDate(new Date().getDate() - 1));
+  const days = Map.groupBy(records, (r) => book.dayKey(r.at));
+  const ml = (list) => t("{0} ml", list.reduce((n, r) => n + book.total(r), 0));
+  const count = (n) => (n === 1 ? t("1 session") : t("{0} sessions", n));
+  const now = days.get(today) ?? [];
+  put($(".today b"), ml(now));
+  put($(".today p:last-child"), count(now.length));
+  $(".today").hidden = $("#export").hidden = $(".foot").hidden = !records.length;
+  $(".empty").hidden = records.length > 0;
+  const make = (tag, text = "", ...children) => { const el = document.createElement(tag); el.textContent = text; el.append(...children); return el; };
+  $("#days").replaceChildren(...[...days].flatMap(([key, list]) => {
+    const name = key === today ? t("Today") : key === yesterday ? t("Yesterday") : date(list[0].at, { weekday: "long", day: "numeric", month: "long" });
+    return [
+      make("h3", "", make("span", name), make("span", ml(list))),
+      make("ul", "", ...list.map((r) => {
+        const split = [r.left !== null && `${t("L")} ${r.left}`, r.right !== null && `${t("R")} ${r.right}`].filter(Boolean).join(" · ");
+        const b = make("button", "", make("span", date(r.at, { hour: "2-digit", minute: "2-digit" }), make("small", `${clock(r.seconds)} · ${split}`)), make("b", t("{0} ml", book.total(r))));
+        b.addEventListener("click", () => openSheet({ record: r }));
+        return make("li", "", b);
+      })),
+    ];
+  }));
+}
+$("#open-history").addEventListener("click", () => { paintHistory(); historyView.showModal(); });
+$("#export").addEventListener("click", () => {
+  const text = book.csv(log.records(), ["Date", "Time", "Duration", "Left (ml)", "Right (ml)", "Total (ml)"].map((h) => t(h)), lang === "es" ? ";" : ",");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+  a.download = `openmomcozy-${book.dayKey(Date.now())}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+});
+
+let snackTimer;
+function snack(text, undo) {
+  $("#snack")?.remove();
+  clearTimeout(snackTimer);
+  const el = document.createElement("div");
+  el.id = "snack";
+  el.role = "status";
+  el.append(Object.assign(document.createElement("span"), { textContent: text }));
+  if (undo) {
+    const b = Object.assign(document.createElement("button"), { textContent: t("Undo") });
+    b.addEventListener("click", () => { el.remove(); undo(); });
+    el.append(b);
+  }
+  (historyView.open ? historyView : document.body).append(el); // a modal view blocks everything outside it
+  snackTimer = setTimeout(() => el.remove(), undo ? 8000 : 3000);
+}
+paintUnsaved();
 
 async function add() {
   put($("#note"), "");
@@ -502,7 +881,7 @@ async function add() {
       link = bluetoothLink(device);
     }
   } catch (e) {
-    if (e.name !== "NotFoundError") put($("#note"), "Bluetooth isn't available. Check that it's on and that Chrome is allowed to use it.");
+    if (e.name !== "NotFoundError") put($("#note"), t("Bluetooth isn't available. Check that it's on and that Chrome is allowed to use it."));
     return; // NotFoundError: the picker was closed
   }
   $("#intro").hidden = true;
@@ -518,7 +897,7 @@ function setTheme(name) {
   if (!THEMES[name]) name = "auto";
   document.documentElement.dataset.theme = name;
   $("#theme use").setAttribute("href", "#i-" + name);
-  $("#theme").ariaLabel = $("#theme").title = THEMES[name];
+  $("#theme").ariaLabel = $("#theme").title = t(THEMES[name]);
   $('meta[name="theme-color"]').content = getComputedStyle(document.body).backgroundColor;
 }
 $("#theme").addEventListener("click", () => {
@@ -533,10 +912,10 @@ setTheme(document.documentElement.dataset.theme);
 if ("serviceWorker" in navigator && (location.protocol === "https:" || new URLSearchParams(location.search).has("sw")))
   navigator.serviceWorker.register("sw.js").catch(() => {});
 
-if (demo) document.title = $("h1").textContent = "Simulated";
-else if (!navigator.bluetooth) {
+$("h1 small").hidden = !demo;
+if (!demo && !navigator.bluetooth) {
   $("#first").disabled = true;
-  put($("#note"), "This browser can't use Bluetooth. Open this page in Chrome on a computer or Android phone.");
+  put($("#note"), t("This browser can't use Bluetooth. Open this page in Chrome on a computer or Android phone."));
 }
 </script>
 </body>
